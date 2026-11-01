@@ -1,55 +1,104 @@
-%% ==========================================
-% L-FAME 64ch 電極配置図
-% ==========================================
+%% 合成波で FFT と Welch法を比較
 
 clear;
 clc;
+close all;
 
-%% ------------------------------------------
-% ファイル指定
-% -------------------------------------------
+%% 設定
+fs = 250;
+sec = 10;
 
-file_path = ...
-    'C:\MATLAB\focused-attention-meditation-eeg-analysis\data\processed\sub-001\pre';
+% 秒数行列
+t = 0:1/fs:sec-1/fs;
 
-file_name = ...
-    'sub-001_ses-premedita_task-slMedita_eeg_preproc_icrm.set';
+%% 合成波
 
+sig = 1.0 * sin(2*pi*10*t) + ...
+    0.5 * sin(2*pi*20*t);
 
-%% ------------------------------------------
-% EEG読み込み
-% -------------------------------------------
+%% ノイズを加える
+noise = 10 * randn(size(t));
+x = sig + noise;
 
-EEG = pop_loadset( ...
-    'filename', file_name, ...
-    'filepath', file_path);
+%% 1.FFT
 
+N = length(x);
 
-%% ------------------------------------------
-% 電極配置図
-% -------------------------------------------
+% 複素数が含まれる
+Y = fft(x);
 
-figure( ...
-    'Name', 'L-FAME 64ch Electrode Layout', ...
-    'Color', 'w');
+% 両側スペクトル Nで正規化してる
+P2 = abs(Y / N).^2;
 
-topoplot( ...
-    zeros(1, EEG.nbchan), ...
-    EEG.chanlocs, ...
-    'style', 'blank', ...
-    'electrodes', 'labels');
+% エイリアシングを除くため片側スペクトル
+% 0Hzを含めるための+1
+P1 = P2(1 : N/2+1);
 
-title( ...
-    'L-FAME EEG Electrode Layout', ...
-    'FontSize', 16, ...
-    'FontWeight', 'bold');
+% 捨てた分のパワーを戻してる
+% idx=1はDCなので捨ててない、idx=endはナイキスト成分なのでいらん
+P1(2:end-1) = 2 * P1(2:end-1);
 
+% 周波数軸
+f_fft = (fs / N) * (0:N/2);
 
-%% ------------------------------------------
-% PDF保存
-% -------------------------------------------
+%% 2.Welch
+%{
+10sを2sで区切ってオーバーラップしていく
+切った区間に、それぞれ hamming 窓
+    ースペクトル漏れを防ぐため
+%}
 
-exportgraphics( ...
-    gcf, ...
-    'L_FAME_64ch_electrode_layout.pdf', ...
-    'ContentType', 'vector');
+% 2秒窓
+window_length = 2 * fs;
+window = hamming(window_length);
+
+% 半分重ねる
+overlap = round(window_length / 2); % 50% overlap
+
+% 各区間FFTするときの点数
+nfft = window_length;
+
+% Pxx->PSD  f_welch->対応する周波数
+[Pxx, f_welch] = pwelch( ...
+    x, ...
+    window, ...
+    overlap, ...
+    nfft, ...
+    fs);
+
+%% プロット
+
+figure;
+
+% 現波形
+subplot(3, 1, 1);
+
+plot(t, x);
+
+xlabel('Time [s]');
+ylabel('Amplitude');
+title('sin 合成波');
+
+xlim([0 2]);
+
+% FFT
+subplot(3, 1, 2);
+
+plot(f_fft, P1);
+
+xlabel('Frequency [Hz]');
+ylabel('Power');
+title('FFT');
+
+xlim([0 45]);
+
+% Welch
+subplot(3, 1, 3);
+
+plot(f_welch, Pxx);
+
+xlabel('Frequency [Hz]');
+ylabel('PSD');
+title('Welch PSD');
+
+xlim([0 45]);
