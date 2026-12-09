@@ -1,4 +1,4 @@
-function eeg_viewer_app()
+function eeg_viewer()
 
 % =========================================================
 % L-FAME EEG Viewer
