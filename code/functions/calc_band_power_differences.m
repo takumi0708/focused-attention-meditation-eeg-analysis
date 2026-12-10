@@ -2,13 +2,14 @@ function differences = calc_band_power_differences(pre_mf, pre_mw, post_mf, post
 %CALC_BAND_POWER_DIFFERENCES 1人分の条件差とその前後変化を計算する。
 %
 % Input:  pre_mf, pre_mw, post_mf, post_mw  各条件の集約表
-% Output: differences  電極・帯域、pre差、post差、前後変化（µV²）
+% Output: differences  電極・帯域、3種類の差と4条件のエポック間SD（µV²）
 %
 % 使用例
 %   differences = calc_band_power_differences(pre_mf, pre_mw, post_mf, post_mw);
 
     summaries = {pre_mf, pre_mw, post_mf, post_mw};
     powers = cell(1, 4);
+    epoch_sd = cell(1, 4);
 
     for k = 1:4
         current = summaries{k};
@@ -28,9 +29,17 @@ function differences = calc_band_power_differences(pre_mf, pre_mw, post_mf, post
         end
 
         powers{k} = current.power_uv2;
+
+        % 同じ電極・帯域にそろえた標本分散の平方根を取る。
+        epoch_sd{k} = sqrt(current.power_var_uv4);
     end
 
     differences.d_pre = powers{1} - powers{2};
     differences.d_post = powers{3} - powers{4};
     differences.d_change = differences.d_post - differences.d_pre;
+
+    differences.sd_pre_mf = epoch_sd{1};
+    differences.sd_pre_mw = epoch_sd{2};
+    differences.sd_post_mf = epoch_sd{3};
+    differences.sd_post_mw = epoch_sd{4};
 end
