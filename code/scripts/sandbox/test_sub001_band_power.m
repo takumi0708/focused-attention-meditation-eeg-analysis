@@ -43,6 +43,16 @@ mat_files = fullfile(output_dir, subject_id + "_" + sessions + "_" + conditions 
 summaries = cell(4, 1); % 4 x 1の空セル 4つの中のそれぞれに表入れる
 n_epochs = zeros(4, 1); % 縦4行 × 横1列の0配列　そこに数字入れる
 
+% 仮に修正したいエポックがあるとき
+% summarize_band_powerの第2引数で指定する
+% 例えば、pre・MFのエポック2，5を外す
+% 
+% exclude_epoch_ids = {[2, 5]; []; []; []};
+% 
+% forループの中
+%     summaries{k} = summarize_band_power(saved, exclude_epoch_ids{k});
+%     n_epochs(k) = summaries{k}.n_epochs(1);  % 除外後の採用数
+
 for k = 1:4
     fprintf("\n--- %s / %s (%s) ---\n", sessions(k), conditions(k), tasks(k));
 
