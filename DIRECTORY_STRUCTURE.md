@@ -63,7 +63,6 @@
 │   │   ├── calc_absolute_psd.m
 │   │   ├── calc_band_power_differences.m
 │   │   ├── calc_epoch_band_power.m
-│   │   ├── calc_epoch_band_relative_power.m
 │   │   ├── calc_epoch_psd.m
 │   │   ├── calc_mean_band_psd.m
 │   │   ├── calc_relative_psd.m
@@ -271,7 +270,8 @@
 │           ├── read_participants.m
 │           ├── sub-001 ica check.m
 │           ├── test.asv
-│           └── test.m
+│           ├── test.m
+│           └── test_sub001_band_power.m
 ├── data/
 │   ├── preprocessed/
 │   │   ├── sub-001/
@@ -2365,10 +2365,16 @@
 │   └── topoplot/
 ├── results/
 │   ├── band_power/
-│   │   └── sub-001/
-│   │       ├── 03_psd/
-│   │       ├── 04_band_power_epochs/
-│   │       └── 05_band_power_mean/
+│   │   ├── sub-001/
+│   │   │   ├── 03_psd/
+│   │   │   ├── 04_band_power_epochs/
+│   │   │   └── 05_band_power_mean/
+│   │   └── test_sub001/
+│   │       ├── sub-001_differences.csv
+│   │       ├── sub-001_post_MF.mat
+│   │       ├── sub-001_post_MW.mat
+│   │       ├── sub-001_pre_MF.mat
+│   │       └── sub-001_pre_MW.mat
 │   ├── preica_raw_waveform/
 │   │   └── sub001/
 │   │       ├── sub-001_ses-premedita_task-restCE01_eeg_preproc_preica_Ch01-20.png

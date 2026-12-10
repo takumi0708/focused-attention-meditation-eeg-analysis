@@ -40,8 +40,8 @@ output_dir = fullfile(base_dir, "results", "band_power", "test_sub001");
 mat_files = fullfile(output_dir, subject_id + "_" + sessions + "_" + conditions + ".mat");
 
 % summaries{1}が1つ目のデータってこと
-summaries = cell(4, 1);
-n_epochs = zeros(4, 1);
+summaries = cell(4, 1); % 4 x 1の空セル 4つの中のそれぞれに表入れる
+n_epochs = zeros(4, 1); % 縦4行 × 横1列の0配列　そこに数字入れる
 
 for k = 1:4
     fprintf("\n--- %s / %s (%s) ---\n", sessions(k), conditions(k), tasks(k));
