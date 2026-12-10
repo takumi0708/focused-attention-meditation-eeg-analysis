@@ -61,15 +61,25 @@
 │   │   │   ├── plot_current_psd.m
 │   │   │   └── plot_current_topoplot.m
 │   │   ├── calc_absolute_psd.m
+│   │   ├── calc_band_power_differences.m
+│   │   ├── calc_epoch_band_power.m
+│   │   ├── calc_epoch_band_relative_power.m
+│   │   ├── calc_epoch_psd.m
 │   │   ├── calc_mean_band_psd.m
 │   │   ├── calc_relative_psd.m
 │   │   ├── eeg_viewer.m
 │   │   ├── export_band_psd.m
 │   │   ├── find_base_dir.m
+│   │   ├── inspect_epoch_band_power.m
+│   │   ├── load_epoch_band_power.m
 │   │   ├── plot_eeg_split.m
 │   │   ├── plot_eeg_waveform.m
 │   │   ├── preprocessed_eeg_viewer_app.m
-│   │   └── run_ica_preprocessing.m
+│   │   ├── run_epoch_band_power.m
+│   │   ├── run_ica_preprocessing.m
+│   │   ├── save_epoch_band_power.m
+│   │   ├── split_eeg_epochs.m
+│   │   └── summarize_band_power.m
 │   └── scripts/
 │       ├── 00_download/
 │       │   ├── check_preica_files.py
@@ -2355,6 +2365,10 @@
 │   └── topoplot/
 ├── results/
 │   ├── band_power/
+│   │   └── sub-001/
+│   │       ├── 03_psd/
+│   │       ├── 04_band_power_epochs/
+│   │       └── 05_band_power_mean/
 │   ├── preica_raw_waveform/
 │   │   └── sub001/
 │   │       ├── sub-001_ses-premedita_task-restCE01_eeg_preproc_preica_Ch01-20.png
