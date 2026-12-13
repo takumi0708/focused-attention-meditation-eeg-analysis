@@ -24,6 +24,7 @@ assert(~isempty(raw_ids) && all(matches(raw_ids, regexpPattern("^sub-[0-9]+$")))
 % compose: 数値を3桁に変換
 subject_ids = compose("sub-%03d", str2double(extractAfter(raw_ids, "sub-")));
 % numelで要素数を出す
+% assert はfalseのときにエラー出す
 assert(numel(unique(subject_ids)) == numel(subject_ids), '被験者IDが重複しています。');
 
 sessions = ["pre"; "pre"; "post"; "post"];
@@ -81,17 +82,25 @@ for k = 1:numel(subject_ids)
 
         result = calc_band_power_differences( ...
             summaries{1}, summaries{2}, summaries{3}, summaries{4});
+
+        % 320行になってない、fczがあるときエラー
         assert(height(result) == 64 * 5 && ~any(strcmpi(result.channel, "FCz")), ...
             'FCzを除いた64電極 × 5帯域の差分表になっていません。');
+        % 列名にミスがあるときエラー　エラーでたら、calc_band_power_differencesにミスがある
         assert(all(ismember(["mean_pre_mf", "mean_pre_mw", "mean_post_mf", "mean_post_mw", ...
             "sd_pre_mf", "sd_pre_mw", "sd_post_mf", "sd_post_mw"], ...
             string(result.Properties.VariableNames))), ...
             '平均とSDを出力する最新版の calc_band_power_differences.m が必要です。');
 
-        % 全員分を縦につないでも、どの被験者の行か分かるようにする。
+        % 全員分を縦につないでも、どの被験者の行か分かるようにする
+        % height(result)で64 x 5=320
+        % resultの左にsubject_idを並べる
+        % 320行分同じ人の名前を書いてる repmatでsubject_idをheight(result) x
+        % 1分並べてる
         result = addvars(result, repmat(subject_id, height(result), 1), ...
             'Before', 1, 'NewVariableNames', 'subject_id');
         writetable(result, fullfile(subject_dir, subject_id + "_differences.csv"));
+        % 全員分つなげるためにsubject_tables{k}にいれる
         subject_tables{k} = result;
         status(k) = "ok";
 
@@ -109,7 +118,9 @@ run_log = table(subject_ids, status, details, ...
 writetable(run_log, fullfile(output_dir, "processing_log.csv"));
 
 succeeded = status == "ok";
+% 誰も成功してないとき
 assert(any(succeeded), '成功した被験者がいません。processing_log.csv を確認してください。');
+% 成功してるtablesを縦に並べてる
 all_differences = vertcat(subject_tables{succeeded});
 writetable(all_differences, fullfile(output_dir, "all_subjects_differences.csv"));
 fprintf('\n成功 %d/%d人、合計 %d行\n', nnz(succeeded), numel(subject_ids), height(all_differences));

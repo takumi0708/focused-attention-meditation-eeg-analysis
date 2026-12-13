@@ -103,7 +103,9 @@
 │       │   └── test_fz_psd_4condition.m
 │       ├── 04_qc/
 │       ├── 05_analysis/
-│       │   └── export_spss_band_psd.m
+│       │   ├── export_spss_band_psd.m
+│       │   ├── run_all_subjects_band_power.asv
+│       │   └── run_all_subjects_band_power.m
 │       └── sandbox/
 │           ├── LMM_practice/
 │           │   ├── eeg_thi_repeated_sample.csv
@@ -2365,6 +2367,274 @@
 │   └── topoplot/
 ├── results/
 │   ├── band_power/
+│   │   ├── all_subjects/
+│   │   │   ├── sub-001/
+│   │   │   │   ├── sub-001_differences.csv
+│   │   │   │   ├── sub-001_post_MF.mat
+│   │   │   │   ├── sub-001_post_MW.mat
+│   │   │   │   ├── sub-001_pre_MF.mat
+│   │   │   │   └── sub-001_pre_MW.mat
+│   │   │   ├── sub-002/
+│   │   │   │   ├── sub-002_differences.csv
+│   │   │   │   ├── sub-002_post_MF.mat
+│   │   │   │   ├── sub-002_post_MW.mat
+│   │   │   │   ├── sub-002_pre_MF.mat
+│   │   │   │   └── sub-002_pre_MW.mat
+│   │   │   ├── sub-003/
+│   │   │   │   ├── sub-003_differences.csv
+│   │   │   │   ├── sub-003_post_MF.mat
+│   │   │   │   ├── sub-003_post_MW.mat
+│   │   │   │   ├── sub-003_pre_MF.mat
+│   │   │   │   └── sub-003_pre_MW.mat
+│   │   │   ├── sub-004/
+│   │   │   │   ├── sub-004_differences.csv
+│   │   │   │   ├── sub-004_post_MF.mat
+│   │   │   │   ├── sub-004_post_MW.mat
+│   │   │   │   ├── sub-004_pre_MF.mat
+│   │   │   │   └── sub-004_pre_MW.mat
+│   │   │   ├── sub-005/
+│   │   │   │   ├── sub-005_differences.csv
+│   │   │   │   ├── sub-005_post_MF.mat
+│   │   │   │   ├── sub-005_post_MW.mat
+│   │   │   │   ├── sub-005_pre_MF.mat
+│   │   │   │   └── sub-005_pre_MW.mat
+│   │   │   ├── sub-006/
+│   │   │   │   ├── sub-006_differences.csv
+│   │   │   │   ├── sub-006_post_MF.mat
+│   │   │   │   ├── sub-006_post_MW.mat
+│   │   │   │   ├── sub-006_pre_MF.mat
+│   │   │   │   └── sub-006_pre_MW.mat
+│   │   │   ├── sub-007/
+│   │   │   │   ├── sub-007_differences.csv
+│   │   │   │   ├── sub-007_post_MF.mat
+│   │   │   │   ├── sub-007_post_MW.mat
+│   │   │   │   ├── sub-007_pre_MF.mat
+│   │   │   │   └── sub-007_pre_MW.mat
+│   │   │   ├── sub-008/
+│   │   │   │   ├── sub-008_differences.csv
+│   │   │   │   ├── sub-008_post_MF.mat
+│   │   │   │   ├── sub-008_post_MW.mat
+│   │   │   │   ├── sub-008_pre_MF.mat
+│   │   │   │   └── sub-008_pre_MW.mat
+│   │   │   ├── sub-009/
+│   │   │   │   ├── sub-009_differences.csv
+│   │   │   │   ├── sub-009_post_MF.mat
+│   │   │   │   ├── sub-009_post_MW.mat
+│   │   │   │   ├── sub-009_pre_MF.mat
+│   │   │   │   └── sub-009_pre_MW.mat
+│   │   │   ├── sub-010/
+│   │   │   │   ├── sub-010_differences.csv
+│   │   │   │   ├── sub-010_post_MF.mat
+│   │   │   │   ├── sub-010_post_MW.mat
+│   │   │   │   ├── sub-010_pre_MF.mat
+│   │   │   │   └── sub-010_pre_MW.mat
+│   │   │   ├── sub-011/
+│   │   │   │   ├── sub-011_differences.csv
+│   │   │   │   ├── sub-011_post_MF.mat
+│   │   │   │   ├── sub-011_post_MW.mat
+│   │   │   │   ├── sub-011_pre_MF.mat
+│   │   │   │   └── sub-011_pre_MW.mat
+│   │   │   ├── sub-012/
+│   │   │   │   ├── sub-012_differences.csv
+│   │   │   │   ├── sub-012_post_MF.mat
+│   │   │   │   ├── sub-012_post_MW.mat
+│   │   │   │   ├── sub-012_pre_MF.mat
+│   │   │   │   └── sub-012_pre_MW.mat
+│   │   │   ├── sub-013/
+│   │   │   │   ├── sub-013_differences.csv
+│   │   │   │   ├── sub-013_post_MF.mat
+│   │   │   │   ├── sub-013_post_MW.mat
+│   │   │   │   ├── sub-013_pre_MF.mat
+│   │   │   │   └── sub-013_pre_MW.mat
+│   │   │   ├── sub-014/
+│   │   │   │   ├── sub-014_differences.csv
+│   │   │   │   ├── sub-014_post_MF.mat
+│   │   │   │   ├── sub-014_post_MW.mat
+│   │   │   │   ├── sub-014_pre_MF.mat
+│   │   │   │   └── sub-014_pre_MW.mat
+│   │   │   ├── sub-015/
+│   │   │   │   ├── sub-015_differences.csv
+│   │   │   │   ├── sub-015_post_MF.mat
+│   │   │   │   ├── sub-015_post_MW.mat
+│   │   │   │   ├── sub-015_pre_MF.mat
+│   │   │   │   └── sub-015_pre_MW.mat
+│   │   │   ├── sub-016/
+│   │   │   │   ├── sub-016_differences.csv
+│   │   │   │   ├── sub-016_post_MF.mat
+│   │   │   │   ├── sub-016_post_MW.mat
+│   │   │   │   ├── sub-016_pre_MF.mat
+│   │   │   │   └── sub-016_pre_MW.mat
+│   │   │   ├── sub-017/
+│   │   │   │   ├── sub-017_differences.csv
+│   │   │   │   ├── sub-017_post_MF.mat
+│   │   │   │   ├── sub-017_post_MW.mat
+│   │   │   │   ├── sub-017_pre_MF.mat
+│   │   │   │   └── sub-017_pre_MW.mat
+│   │   │   ├── sub-018/
+│   │   │   │   ├── sub-018_differences.csv
+│   │   │   │   ├── sub-018_post_MF.mat
+│   │   │   │   ├── sub-018_post_MW.mat
+│   │   │   │   ├── sub-018_pre_MF.mat
+│   │   │   │   └── sub-018_pre_MW.mat
+│   │   │   ├── sub-019/
+│   │   │   │   ├── sub-019_differences.csv
+│   │   │   │   ├── sub-019_post_MF.mat
+│   │   │   │   ├── sub-019_post_MW.mat
+│   │   │   │   ├── sub-019_pre_MF.mat
+│   │   │   │   └── sub-019_pre_MW.mat
+│   │   │   ├── sub-020/
+│   │   │   │   ├── sub-020_differences.csv
+│   │   │   │   ├── sub-020_post_MF.mat
+│   │   │   │   ├── sub-020_post_MW.mat
+│   │   │   │   ├── sub-020_pre_MF.mat
+│   │   │   │   └── sub-020_pre_MW.mat
+│   │   │   ├── sub-021/
+│   │   │   │   ├── sub-021_differences.csv
+│   │   │   │   ├── sub-021_post_MF.mat
+│   │   │   │   ├── sub-021_post_MW.mat
+│   │   │   │   ├── sub-021_pre_MF.mat
+│   │   │   │   └── sub-021_pre_MW.mat
+│   │   │   ├── sub-022/
+│   │   │   │   ├── sub-022_differences.csv
+│   │   │   │   ├── sub-022_post_MF.mat
+│   │   │   │   ├── sub-022_post_MW.mat
+│   │   │   │   ├── sub-022_pre_MF.mat
+│   │   │   │   └── sub-022_pre_MW.mat
+│   │   │   ├── sub-023/
+│   │   │   │   ├── sub-023_differences.csv
+│   │   │   │   ├── sub-023_post_MF.mat
+│   │   │   │   ├── sub-023_post_MW.mat
+│   │   │   │   ├── sub-023_pre_MF.mat
+│   │   │   │   └── sub-023_pre_MW.mat
+│   │   │   ├── sub-024/
+│   │   │   │   ├── sub-024_differences.csv
+│   │   │   │   ├── sub-024_post_MF.mat
+│   │   │   │   ├── sub-024_post_MW.mat
+│   │   │   │   ├── sub-024_pre_MF.mat
+│   │   │   │   └── sub-024_pre_MW.mat
+│   │   │   ├── sub-025/
+│   │   │   │   ├── sub-025_differences.csv
+│   │   │   │   ├── sub-025_post_MF.mat
+│   │   │   │   ├── sub-025_post_MW.mat
+│   │   │   │   ├── sub-025_pre_MF.mat
+│   │   │   │   └── sub-025_pre_MW.mat
+│   │   │   ├── sub-026/
+│   │   │   │   ├── sub-026_differences.csv
+│   │   │   │   ├── sub-026_post_MF.mat
+│   │   │   │   ├── sub-026_post_MW.mat
+│   │   │   │   ├── sub-026_pre_MF.mat
+│   │   │   │   └── sub-026_pre_MW.mat
+│   │   │   ├── sub-027/
+│   │   │   │   ├── sub-027_differences.csv
+│   │   │   │   ├── sub-027_post_MF.mat
+│   │   │   │   ├── sub-027_post_MW.mat
+│   │   │   │   ├── sub-027_pre_MF.mat
+│   │   │   │   └── sub-027_pre_MW.mat
+│   │   │   ├── sub-028/
+│   │   │   │   ├── sub-028_differences.csv
+│   │   │   │   ├── sub-028_post_MF.mat
+│   │   │   │   ├── sub-028_post_MW.mat
+│   │   │   │   ├── sub-028_pre_MF.mat
+│   │   │   │   └── sub-028_pre_MW.mat
+│   │   │   ├── sub-029/
+│   │   │   │   ├── sub-029_differences.csv
+│   │   │   │   ├── sub-029_post_MF.mat
+│   │   │   │   ├── sub-029_post_MW.mat
+│   │   │   │   ├── sub-029_pre_MF.mat
+│   │   │   │   └── sub-029_pre_MW.mat
+│   │   │   ├── sub-030/
+│   │   │   │   ├── sub-030_differences.csv
+│   │   │   │   ├── sub-030_post_MF.mat
+│   │   │   │   ├── sub-030_post_MW.mat
+│   │   │   │   ├── sub-030_pre_MF.mat
+│   │   │   │   └── sub-030_pre_MW.mat
+│   │   │   ├── sub-033/
+│   │   │   │   ├── sub-033_differences.csv
+│   │   │   │   ├── sub-033_post_MF.mat
+│   │   │   │   ├── sub-033_post_MW.mat
+│   │   │   │   ├── sub-033_pre_MF.mat
+│   │   │   │   └── sub-033_pre_MW.mat
+│   │   │   ├── sub-034/
+│   │   │   │   ├── sub-034_differences.csv
+│   │   │   │   ├── sub-034_post_MF.mat
+│   │   │   │   ├── sub-034_post_MW.mat
+│   │   │   │   ├── sub-034_pre_MF.mat
+│   │   │   │   └── sub-034_pre_MW.mat
+│   │   │   ├── sub-036/
+│   │   │   │   ├── sub-036_differences.csv
+│   │   │   │   ├── sub-036_post_MF.mat
+│   │   │   │   ├── sub-036_post_MW.mat
+│   │   │   │   ├── sub-036_pre_MF.mat
+│   │   │   │   └── sub-036_pre_MW.mat
+│   │   │   ├── sub-038/
+│   │   │   │   ├── sub-038_differences.csv
+│   │   │   │   ├── sub-038_post_MF.mat
+│   │   │   │   ├── sub-038_post_MW.mat
+│   │   │   │   ├── sub-038_pre_MF.mat
+│   │   │   │   └── sub-038_pre_MW.mat
+│   │   │   ├── sub-039/
+│   │   │   │   ├── sub-039_differences.csv
+│   │   │   │   ├── sub-039_post_MF.mat
+│   │   │   │   ├── sub-039_post_MW.mat
+│   │   │   │   ├── sub-039_pre_MF.mat
+│   │   │   │   └── sub-039_pre_MW.mat
+│   │   │   ├── sub-040/
+│   │   │   │   ├── sub-040_differences.csv
+│   │   │   │   ├── sub-040_post_MF.mat
+│   │   │   │   ├── sub-040_post_MW.mat
+│   │   │   │   ├── sub-040_pre_MF.mat
+│   │   │   │   └── sub-040_pre_MW.mat
+│   │   │   ├── sub-041/
+│   │   │   │   ├── sub-041_differences.csv
+│   │   │   │   ├── sub-041_post_MF.mat
+│   │   │   │   ├── sub-041_post_MW.mat
+│   │   │   │   ├── sub-041_pre_MF.mat
+│   │   │   │   └── sub-041_pre_MW.mat
+│   │   │   ├── sub-043/
+│   │   │   │   ├── sub-043_differences.csv
+│   │   │   │   ├── sub-043_post_MF.mat
+│   │   │   │   ├── sub-043_post_MW.mat
+│   │   │   │   ├── sub-043_pre_MF.mat
+│   │   │   │   └── sub-043_pre_MW.mat
+│   │   │   ├── sub-046/
+│   │   │   │   ├── sub-046_differences.csv
+│   │   │   │   ├── sub-046_post_MF.mat
+│   │   │   │   ├── sub-046_post_MW.mat
+│   │   │   │   ├── sub-046_pre_MF.mat
+│   │   │   │   └── sub-046_pre_MW.mat
+│   │   │   ├── sub-047/
+│   │   │   │   ├── sub-047_differences.csv
+│   │   │   │   ├── sub-047_post_MF.mat
+│   │   │   │   ├── sub-047_post_MW.mat
+│   │   │   │   ├── sub-047_pre_MF.mat
+│   │   │   │   └── sub-047_pre_MW.mat
+│   │   │   ├── sub-048/
+│   │   │   │   ├── sub-048_differences.csv
+│   │   │   │   ├── sub-048_post_MF.mat
+│   │   │   │   ├── sub-048_post_MW.mat
+│   │   │   │   ├── sub-048_pre_MF.mat
+│   │   │   │   └── sub-048_pre_MW.mat
+│   │   │   ├── sub-049/
+│   │   │   │   ├── sub-049_differences.csv
+│   │   │   │   ├── sub-049_post_MF.mat
+│   │   │   │   ├── sub-049_post_MW.mat
+│   │   │   │   ├── sub-049_pre_MF.mat
+│   │   │   │   └── sub-049_pre_MW.mat
+│   │   │   ├── sub-051/
+│   │   │   │   ├── sub-051_differences.csv
+│   │   │   │   ├── sub-051_post_MF.mat
+│   │   │   │   ├── sub-051_post_MW.mat
+│   │   │   │   ├── sub-051_pre_MF.mat
+│   │   │   │   └── sub-051_pre_MW.mat
+│   │   │   ├── sub-053/
+│   │   │   │   ├── sub-053_differences.csv
+│   │   │   │   ├── sub-053_post_MF.mat
+│   │   │   │   ├── sub-053_post_MW.mat
+│   │   │   │   ├── sub-053_pre_MF.mat
+│   │   │   │   └── sub-053_pre_MW.mat
+│   │   │   ├── all_subjects_differences.csv
+│   │   │   ├── EEF_QC.xlsx.csv
+│   │   │   └── processing_log.csv
 │   │   ├── sub-001/
 │   │   │   ├── 03_psd/
 │   │   │   ├── 04_band_power_epochs/
@@ -2400,6 +2670,7 @@
 ├── .gitignore
 ├── DIRECTORY_STRUCTURE.md
 ├── LICENSE
+├── mome_remove.xlsx
 ├── participants.json
 ├── participants.tsv
 ├── participants_both_done.tsv
