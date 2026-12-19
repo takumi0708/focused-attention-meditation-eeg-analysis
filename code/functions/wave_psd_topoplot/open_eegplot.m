@@ -1,4 +1,4 @@
-function open_eegplot(EEG, subject, session, condition)
+function open_eegplot(EEG, subject, session, condition, display_sec)
 
 % =========================================================
 % EEG波形をeegplotで表示する
@@ -11,11 +11,22 @@ function open_eegplot(EEG, subject, session, condition)
 % を追加する
 %
 % Input
-%   EEG       : EEGLAB EEG構造体
-%   subject   : "sub-001"など
-%   session   : "pre" / "post"
-%   condition : "slMedita"など
+%   EEG         : EEGLAB EEG構造体
+%   subject     : "sub-001"など
+%   session     : "pre" / "post"
+%   condition   : "slMedita"など
+%   display_sec : 表示時間（秒）
 % =========================================================
+
+
+%% =========================================================
+% 表示時間の初期設定
+% ==========================================================
+
+% 表示時間が指定されていない場合は10秒
+if nargin < 5
+    display_sec = 10;
+end
 
 
 %% =========================================================
@@ -36,7 +47,7 @@ eegplot( ...
     'eloc_file', EEG.chanlocs, ...
     'events', EEG.event, ...
     'dispchans', 20, ...
-    'winlength', 4.096, ...
+    'winlength', display_sec, ...
     'tag', char(eegplot_tag), ...
     'title', char( ...
         subject + ...
