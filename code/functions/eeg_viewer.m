@@ -3,8 +3,8 @@ function eeg_viewer()
 % =========================================================
 % L-FAME EEG Viewer
 %
-% Subject / Session / Condition / 表示時間をGUIで選択して
-% EEG Viewerを起動する
+% Subject / Session / ConditionをGUIで選択して
+% 原波形またはエポック別PSDを表示する
 % =========================================================
 
 
@@ -27,7 +27,7 @@ addpath(genpath(functions_dir));
 
 fig = uifigure( ...
     'Name', 'L-FAME EEG Viewer', ...
-    'Position', [500 300 420 380]);
+    'Position', [500 200 420 580]);
 
 
 %% =========================================================
@@ -36,10 +36,10 @@ fig = uifigure( ...
 
 uilabel(fig, ...
     'Text', 'Subject', ...
-    'Position', [40 300 100 30]);
+    'Position', [40 500 100 30]);
 
 subjectDropDown = uidropdown(fig, ...
-    'Position', [150 300 220 30], ...
+    'Position', [150 500 220 30], ...
     'ValueChangedFcn', @subjectChanged);
 
 
@@ -49,10 +49,10 @@ subjectDropDown = uidropdown(fig, ...
 
 uilabel(fig, ...
     'Text', 'Session', ...
-    'Position', [40 250 100 30]);
+    'Position', [40 450 100 30]);
 
 sessionDropDown = uidropdown(fig, ...
-    'Position', [150 250 220 30], ...
+    'Position', [150 450 220 30], ...
     'ValueChangedFcn', @sessionChanged);
 
 
@@ -62,10 +62,10 @@ sessionDropDown = uidropdown(fig, ...
 
 uilabel(fig, ...
     'Text', 'Condition', ...
-    'Position', [40 200 100 30]);
+    'Position', [40 400 100 30]);
 
 conditionDropDown = uidropdown(fig, ...
-    'Position', [150 200 220 30]);
+    'Position', [150 400 220 30]);
 
 
 %% =========================================================
@@ -74,12 +74,12 @@ conditionDropDown = uidropdown(fig, ...
 
 uilabel(fig, ...
     'Text', '表示時間（秒）', ...
-    'Position', [40 150 110 30]);
+    'Position', [40 350 110 30]);
 
 % 初期値は10秒、入力可能な値は1秒以上
 % ドロップダウンではなく、数値入力
 timeEditField = uieditfield(fig, 'numeric', ...
-    'Position', [150 150 220 30], ...
+    'Position', [150 350 220 30], ...
     'Value', 10, ...
     'Limits', [1 Inf]);
 
@@ -90,8 +90,33 @@ timeEditField = uieditfield(fig, 'numeric', ...
 
 uibutton(fig, ...
     'Text', 'EEGを表示', ...
-    'Position', [125 85 170 40], ...
+    'Position', [125 295 170 40], ...
     'ButtonPushedFcn', @viewEEG);
+
+
+%% =========================================================
+% エポック別PSD（品質検査用）
+% ==========================================================
+
+uilabel(fig, 'Text', 'エポック別PSD', ...
+    'Position', [40 250 340 30], 'FontWeight', 'bold');
+
+uilabel(fig, 'Text', 'エポック長（秒）', ...
+    'Position', [40 210 180 30]);
+epochEditField = uieditfield(fig, 'numeric', ...
+    'Position', [240 210 130 30], ...
+    'Value', 10, 'Limits', [2 Inf]);
+
+uilabel(fig, 'Text', '1画面あたりの表示数', ...
+    'Position', [40 160 190 30]);
+pageEditField = uieditfield(fig, 'numeric', ...
+    'Position', [240 160 130 30], ...
+    'Value', 50, 'Limits', [1 Inf], ...
+    'RoundFractionalValues', 'on');
+
+uibutton(fig, 'Text', 'エポック別PSD一覧を表示', ...
+    'Position', [85 85 250 40], ...
+    'ButtonPushedFcn', @viewEpochPSD);
 
 
 %% =========================================================
@@ -300,13 +325,75 @@ loadSubjects();
 
     function viewEEG(~, ~)
 
+        % 共通関数で選択されたEEGを読み込む
+        try
+            [EEG, subject, session, condition] = loadSelectedEEG();
+            if isempty(EEG)
+                return;
+            end
+
+            display_sec = timeEditField.Value;
+            if display_sec > EEG.pnts / EEG.srate
+                uialert(fig, "表示時間がEEGデータの長さを超えています", ...
+                    "表示時間エラー");
+                return;
+            end
+
+            open_eegplot(EEG, subject, session, condition, display_sec);
+            statusLabel.Text = "Viewing: " + subject + " / " + ...
+                session + " / " + condition + " / " + string(display_sec) + "s";
+        catch ME
+            statusLabel.Text = "EEG表示エラー";
+            uialert(fig, ME.message, "EEG表示エラー");
+        end
+    end
+
+%% =========================================================
+% エポック別PSD表示
+% ==========================================================
+
+    function viewEpochPSD(~, ~)
+        try
+            [EEG, subject, session, condition] = loadSelectedEEG();
+            if isempty(EEG)
+                return;
+            end
+
+            % GUIから検査用の設定を取得
+            epoch_sec = epochEditField.Value;
+            epochs_per_page = pageEditField.Value;
+
+            if round(epoch_sec * EEG.srate) > EEG.pnts
+                uialert(fig, "エポック長がEEGデータの長さを超えています", ...
+                    "エポック長エラー");
+                return;
+            end
+
+            statusLabel.Text = "PSD計算中...";
+            drawnow;
+
+            % 全エポックのPSD一覧を表示
+            plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page);
+            statusLabel.Text = "PSD: " + subject + " / " + ...
+                session + " / " + condition;
+        catch ME
+            statusLabel.Text = "PSD表示エラー";
+            uialert(fig, ME.message, "PSD表示エラー");
+        end
+    end
+
+%% =========================================================
+% EEG読み込み（原波形・PSD表示で共通）
+% ==========================================================
+
+    function [EEG, subject, session, condition] = loadSelectedEEG()
+        % 読み込めない場合は空のEEGを返す
+        EEG = [];
+
         % GUIから選択された値を取得
         subject = string(subjectDropDown.Value);
         session = string(sessionDropDown.Value);
         condition = string(conditionDropDown.Value);
-
-        % GUIから表示時間を取得
-        display_sec = timeEditField.Value;
 
         % 選択内容を確認
         if any(strlength([subject, session, condition]) == 0)
@@ -354,40 +441,6 @@ loadSubjects();
             'filename', files(1).name, ...
             'filepath', char(eeg_dir));
 
-
-        %% 表示時間の確認
-
-        % EEGデータ全体の時間（秒）
-        total_sec = EEG.pnts / EEG.srate;
-
-        % データ全体より長い表示時間を指定した場合
-        if display_sec > total_sec
-
-            uialert(fig, ...
-                "表示時間がEEGデータの長さを超えています", ...
-                "表示時間エラー");
-
-            return;
-
-        end
-
-
-        %% EEG Viewer起動
-
-        % 表示時間をopen_eegplotに渡す
-        open_eegplot( ...
-            EEG, ...
-            subject, ...
-            session, ...
-            condition, ...
-            display_sec);
-
-        statusLabel.Text = ...
-            "Viewing: " + ...
-            subject + " / " + ...
-            session + " / " + ...
-            condition + " / " + ...
-            string(display_sec) + "s";
 
     end
 

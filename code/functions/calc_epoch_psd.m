@@ -1,42 +1,56 @@
 function [freq, psd_epochs] = calc_epoch_psd(epochs, fs)
-%CALC_EPOCH_PSD エポック・電極ごとにWelch法で絶対PSDを計算する。
+% エポック・電極ごとにWelch法で絶対PSDを計算する
 %
-% Input
-%   epochs      波形 [電極 × サンプル × エポック]
-%   fs          サンプリング周波数 [Hz]
+% 入力
+%   epochs : 電極 × サンプル × エポック
+%   fs     : サンプリング周波数 [Hz]
 %
-% Output
-%   freq        周波数軸 [Hz]
-%   psd_epochs  絶対PSD [周波数 × 電極 × エポック]
-%               入力波形がµVなら、単位はµV²/Hz。
-%
-% 使用例
-%   [freq, psd_epochs] = calc_epoch_psd(epochs, EEG.srate);
+% 出力
+%   freq       : 周波数軸 [Hz]（1～45 Hz）
+%   psd_epochs : 周波数 × 電極 × エポック
 
-    validateattributes(fs, {'numeric'}, {'scalar', 'real', 'finite', 'positive'});
-    validateattributes(epochs, {'numeric'}, {'nonempty', 'real', 'finite', '3d'});
+    % 入力データの検証
+    validateattributes(fs, {'numeric'}, ...
+        {'scalar', 'real', 'finite', 'positive'});
 
-    % 256 Hzの場合、窓は512点、重複は256点。
+    validateattributes(epochs, {'numeric'}, ...
+        {'nonempty', 'real', 'finite'});
+
+    % Welch法の設定（2秒窓・50%オーバーラップ）
     window_samples = round(2 * fs);
-    overlap_samples = round(fs);
-    assert(window_samples > overlap_samples && size(epochs, 2) >= window_samples, ...
-        '各エポックに2秒のWelch窓が入ることを確認してください。');
+    overlap_samples = floor(window_samples / 2);
 
-    window = hamming(window_samples, 'periodic');
-    nfft = window_samples;
+    assert(size(epochs, 2) >= window_samples, ...
+        'エポック長は2秒以上にしてください。');
 
-    % 実数信号の片側PSDには、直流成分を含めてこの数の周波数点がある。
+    window = hamming(window_samples);
+    nfft = max(512, 2^nextpow2(window_samples));
+
+    % 各次元のサイズを取得
     n_freq = floor(nfft / 2) + 1;
     n_channels = size(epochs, 1);
     n_epochs = size(epochs, 3);
+
+    % PSDの格納先を確保
     psd_epochs = zeros(n_freq, n_channels, n_epochs);
 
+    % エポックごとに全電極のPSDを計算
     for k = 1:n_epochs
-        % pwelchは行に時間、列に電極を取るので、波形を転置する。
+
+        % サンプル × 電極に転置
         signal = double(epochs(:, :, k)).';
 
-        % 同じ設定で計算するため、freqはどのエポックでも共通。
+        % Welch法による絶対PSDの計算
         [psd_epochs(:, :, k), freq] = pwelch( ...
-            signal, window, overlap_samples, nfft, fs, 'onesided');
+            signal, window, overlap_samples, ...
+            nfft, fs, 'onesided');
+
     end
+
+    % 全エポックの計算後に1～45 Hzを抽出
+    idx = (freq >= 1) & (freq <= 45);
+
+    freq = freq(idx);
+    psd_epochs = psd_epochs(idx, :, :);
+
 end

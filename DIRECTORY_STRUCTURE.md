@@ -66,6 +66,7 @@
 │   │   ├── calc_epoch_psd.m
 │   │   ├── calc_mean_band_psd.m
 │   │   ├── calc_relative_psd.m
+│   │   ├── eeg_viewer.asv
 │   │   ├── eeg_viewer.m
 │   │   ├── export_band_psd.m
 │   │   ├── find_base_dir.m
@@ -73,11 +74,13 @@
 │   │   ├── load_epoch_band_power.m
 │   │   ├── plot_eeg_split.m
 │   │   ├── plot_eeg_waveform.m
+│   │   ├── plot_epoch_psd_grid.m
 │   │   ├── preprocessed_eeg_viewer_app.m
 │   │   ├── run_epoch_band_power.m
 │   │   ├── run_ica_preprocessing.m
 │   │   ├── save_epoch_band_power.m
 │   │   ├── split_eeg_epochs.m
+│   │   ├── split_epochs.m
 │   │   └── summarize_band_power.m
 │   └── scripts/
 │       ├── 00_download/
@@ -271,7 +274,6 @@
 │           ├── plot_sub001_preica.m
 │           ├── read_participants.m
 │           ├── sub-001 ica check.m
-│           ├── test.asv
 │           ├── test.m
 │           └── test_sub001_band_power.m
 ├── data/
@@ -2359,6 +2361,7 @@
 │   │   └── ica_processing_log.csv
 │   └── raw/
 ├── docs/
+│   └── remove_candidate_memo.md
 ├── figures/
 │   ├── final/
 │   ├── psd/
@@ -2633,8 +2636,10 @@
 │   │   │   │   ├── sub-053_pre_MF.mat
 │   │   │   │   └── sub-053_pre_MW.mat
 │   │   │   ├── all_subjects_differences.csv
-│   │   │   ├── EEF_QC.xlsx.csv
-│   │   │   └── processing_log.csv
+│   │   │   ├── all_subjects_differences_plot.csv
+│   │   │   ├── EEG_QC.xlsx.csv
+│   │   │   ├── processing_log.csv
+│   │   │   └── 平均 t検定用.sav
 │   │   ├── sub-001/
 │   │   │   ├── 03_psd/
 │   │   │   ├── 04_band_power_epochs/
