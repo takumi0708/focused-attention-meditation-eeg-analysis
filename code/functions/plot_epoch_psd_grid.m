@@ -5,12 +5,16 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
 %   EEG             : EEG構造体
 %   epoch_sec       : エポック長（秒）
 %   epochs_per_page : 1 Figureあたりのエポック数
-    
 
-    % エポック分割とPSD計算
+    %% エポック分割・PSD計算
+
+    % エポック分割
     epochs = split_epochs(EEG, epoch_sec);
-    % 65番目のチャネルを除外
-    epochs = epochs(1:64, :, :);
+
+    % 65チャネルの場合、65番目を除外
+    if size(epochs, 1) == 65
+        epochs = epochs(1:64, :, :);
+    end
 
     % 絶対PSDの計算
     [freq, psd_epochs] = calc_epoch_psd(epochs, EEG.srate);
@@ -19,21 +23,15 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
     n_channels = size(psd_epochs, 2);
     n_epochs = size(psd_epochs, 3);
 
-    % 全エポックで共通のY軸上限
-    y_max = max(psd_epochs(:)) * 1.05;
-
-    % 全チャネルのPSDが0の場合への対策
-    if y_max == 0
-        y_max = 1;
-    end
-
     % チャネルごとの固定色
     colors = hsv(n_channels);
 
     % 必要なFigure数
     n_pages = ceil(n_epochs / epochs_per_page);
 
-    % Figureごとに描画
+
+    %% Figureごとに描画
+
     for page = 1:n_pages
 
         % このFigureで表示するエポック範囲
@@ -46,8 +44,7 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
         n_cols = ceil(sqrt(n_display));
         n_rows = ceil(n_display / n_cols);
 
-        % 白背景のFigureを作成
-        % Figureをドッキングしてタブ形式で表示
+        % 白背景・タブ形式のFigure
         figure('Color', 'w', ...
             'Name', sprintf('Epoch PSD - Page %d', page), ...
             'WindowStyle', 'docked');
@@ -56,35 +53,54 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
             'TileSpacing', 'compact', ...
             'Padding', 'compact');
 
-        % エポックごとにPSDを描画
+
+        %% エポックごとに描画
+
         for ep = first_ep:last_ep
 
-            ax = nexttile;
+            % 現在のエポックのPSDを取得
+            epoch_psd = psd_epochs(:, :, ep);
+
+            % エポックごとのY軸上限を計算
+            y_max = max(epoch_psd(:)) * 1.05;
+
+            % PSDがすべて0の場合への対策
+            if y_max == 0
+                y_max = 1;
+            end
+
+            % 描画領域を作成
+            ax = nexttile(layout);
 
             % チャネルごとの色を統一
             colororder(ax, colors);
 
-            % 全チャネルを重ねて表示し、各曲線のハンドルを取得
-            lines = plot(ax, freq, psd_epochs(:, :, ep), ...
+            % 全チャネルのPSDを重ねて表示
+            lines = plot(ax, freq, epoch_psd, ...
                 'LineWidth', 0.5);
 
-            % 各曲線にチャネル情報を設定
+
+            %% データチップの設定
+
             for ch = 1:n_channels
 
                 % 電極名を取得
                 ch_name = EEG.chanlocs(ch).labels;
 
-                % データチップに表示する情報
+                % 曲線クリック時に表示する情報
                 lines(ch).DataTipTemplate.DataTipRows = [
                     dataTipTextRow('Channel', ...
-                    repmat(string(ch_name), size(freq)))
+                        repmat(string(ch_name), size(freq)))
                     dataTipTextRow('Frequency (Hz)', freq)
-                    dataTipTextRow('PSD', psd_epochs(:, ch, ep))
-                    ];
+                    dataTipTextRow('PSD', epoch_psd(:, ch))
+                ];
 
             end
 
-            % 表示範囲を統一
+
+            %% グラフの表示設定
+
+            % X軸は共通、Y軸はエポックごとに設定
             xlim(ax, [1 45]);
             ylim(ax, [0 y_max]);
 
@@ -92,10 +108,12 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
             start_sec = (ep - 1) * size(epochs, 2) / EEG.srate;
             end_sec = ep * size(epochs, 2) / EEG.srate;
 
+            % タイトル
             title(ax, sprintf('Epoch %d (%.1f-%.1fs)', ...
                 ep, start_sec, end_sec), ...
                 'FontSize', 9);
 
+            % 背景色・文字色
             set(ax, 'Color', 'w', ...
                 'XColor', 'k', ...
                 'YColor', 'k', ...
@@ -105,7 +123,9 @@ function plot_epoch_psd_grid(EEG, epoch_sec, epochs_per_page)
 
         end
 
-        % Figure全体のタイトル・軸ラベル
+
+        %% Figure全体の表示設定
+
         title(layout, sprintf('Epoch PSD (%d/%d)', ...
             page, n_pages));
 
